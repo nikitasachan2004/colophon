@@ -12,8 +12,18 @@ from pydantic import BaseModel, Field
 class QueryRequest(BaseModel):
     """Request body for POST /query."""
 
-    question: str = Field(..., description="Natural-language question about indexed developer documentation")
-    top_k: int = Field(default=5, description="Final number of chunks passed to LLM after rerank")
+    question: str = Field(
+        ...,
+        min_length=2,
+        max_length=1000,
+        description="Natural-language question about indexed developer documentation",
+    )
+    top_k: int = Field(
+        default=5,
+        ge=1,
+        le=10,
+        description="Final number of chunks passed to LLM after rerank",
+    )
     doc_category: str | None = Field(default=None, description="Optional category filter (FR-11 stretch)")
 
 

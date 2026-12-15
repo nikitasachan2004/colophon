@@ -89,7 +89,7 @@ async def query(request: QueryRequest) -> QueryResponse:
             answer = llm_client.generate(SYSTEM_PROMPT, user_prompt)
         except Exception as exc:
             logger.error("LLM generation failed: %s", exc)
-            answer = f"Error generating answer: {exc}"
+            answer = "Unable to generate an answer right now. Please try again shortly."
         gen_ms = int((time.perf_counter() - t0) * 1000)
 
         sources = [

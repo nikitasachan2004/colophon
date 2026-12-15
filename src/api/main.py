@@ -21,12 +21,16 @@ os.environ["HF_HUB_OFFLINE"] = "1"
 os.environ["TRANSFORMERS_OFFLINE"] = "1"
 
 import asyncio
+import hmac
 import logging
 import sys
+import time
+from collections import defaultdict, deque
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from src.api.routes import health, query
 from src.config import ENABLE_ADMIN, RERANKER_MODEL
@@ -112,32 +116,74 @@ async def lifespan(app: FastAPI):
     logger.info("Shutting down RAG Knowledge Assistant API")
 
 
+_IS_PROD = os.getenv("ENVIRONMENT", "").lower() == "production" or os.getenv("RENDER", "").lower() == "true"
+
 app = FastAPI(
     title="Colophon — Multi-Source Developer Docs Assistant",
     description="Retrieval-Augmented Generation system across official developer docs (Stripe, FastAPI, Cloudflare, Hugging Face, Next.js, Anthropic). Grounds every answer in cited source chunks.",
     version="1.0.0",
     lifespan=lifespan,
+    docs_url=None if _IS_PROD else "/docs",
+    redoc_url=None if _IS_PROD else "/redoc",
+    openapi_url=None if _IS_PROD else "/openapi.json",
 )
 
-# CORS — explicit allowlist.
-# "*.vercel.app" covers preview deployments; the production domain should be
-# added to ALLOWED_ORIGINS in the environment once the Vercel project is named.
-# localhost:3000 covers Next.js dev server; localhost:8501 keeps Streamlit working locally.
+# Sliding-window in-memory rate limiter (per client IP)
+_RATE_BUCKETS: dict[str, deque[float]] = defaultdict(deque)
+_QUERY_RATE_LIMIT = int(os.getenv("QUERY_RATE_LIMIT", "30"))
+_ADMIN_RATE_LIMIT = 5
+
+
+def _client_ip(request: Request) -> str:
+    forwarded = request.headers.get("x-forwarded-for")
+    if forwarded:
+        return forwarded.split(",")[0].strip()
+    return request.client.host if request.client else "unknown"
+
+
+@app.middleware("http")
+async def security_and_rate_limit_middleware(request: Request, call_next) -> Response:
+    path = request.url.path
+    if path in ("/query", "/admin/reingest"):
+        ip = _client_ip(request)
+        limit = _ADMIN_RATE_LIMIT if path.startswith("/admin") else _QUERY_RATE_LIMIT
+        bucket_key = f"{ip}:{path}"
+        now = time.monotonic()
+        bucket = _RATE_BUCKETS[bucket_key]
+        while bucket and now - bucket[0] > 60.0:
+            bucket.popleft()
+        if len(bucket) >= limit:
+            logger.warning("Rate limit exceeded for %s on %s", ip, path)
+            return JSONResponse(status_code=429, content={"detail": "Too many requests. Please slow down."})
+        bucket.append(now)
+
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+    if _IS_PROD:
+        response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+    if path.startswith("/admin"):
+        response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+# CORS — explicit allowlist (no wildcard credentials).
 _EXTRA = [o.strip() for o in os.getenv("ALLOWED_ORIGINS", "").split(",") if o.strip()]
 
 ALLOWED_ORIGINS = [
-    "http://localhost:3000",        # Next.js dev
-    "http://localhost:8501",        # Streamlit dev (legacy)
-    *_EXTRA,                        # Any domain injected via ALLOWED_ORIGINS env var
+    *([] if _IS_PROD else ["http://localhost:3000", "http://localhost:8501"]),
+    *_EXTRA,
 ]
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
-    allow_origin_regex=r"https://.*\.vercel\.app",  # Covers all Vercel preview URLs
-    allow_credentials=True,
+    allow_origin_regex=r"https://colophon(-[a-z0-9-]+)?\.vercel\.app",
+    allow_credentials=False,
     allow_methods=["GET", "POST", "OPTIONS"],
-    allow_headers=["Content-Type", "Authorization"],
+    allow_headers=["Content-Type"],
 )
 
 # Register routes
@@ -145,15 +191,21 @@ app.include_router(query.router, tags=["Query"])
 app.include_router(health.router, tags=["Health"])
 
 
-# Admin endpoint — dev-only, never exposed in production (rules.md §3)
+# Admin endpoint — dev-only & requires X-Admin-Key when enabled
 if ENABLE_ADMIN:
     from fastapi import APIRouter
 
     admin_router = APIRouter(prefix="/admin", tags=["Admin"])
 
     @admin_router.post("/reingest")
-    async def reingest():
-        """Trigger the ingestion pipeline manually. Dev-only."""
+    async def reingest(request: Request):
+        """Trigger the ingestion pipeline manually. Requires X-Admin-Key."""
+        expected_key = os.getenv("ADMIN_API_KEY", "")
+        provided_key = request.headers.get("X-Admin-Key", "")
+        if not expected_key or not hmac.compare_digest(provided_key, expected_key):
+            logger.warning("Unauthorized /admin/reingest attempt from %s", _client_ip(request))
+            raise HTTPException(status_code=403, detail="Forbidden")
+
         from src.ingestion.embedder import run_ingestion
 
         count = run_ingestion()

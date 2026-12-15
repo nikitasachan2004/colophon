@@ -20,6 +20,15 @@ interface QueryResponse {
   context_found: boolean;
 }
 
+function safeExternalUrl(url: string): string {
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === "https:" || parsed.protocol === "http:" ? parsed.toString() : "#";
+  } catch {
+    return "#";
+  }
+}
+
 function AskContent() {
   const searchParams = useSearchParams();
   const initialQuery = searchParams.get("q")?.trim() ?? "";
@@ -231,7 +240,7 @@ function AskContent() {
                             </div>
                           </div>
                           <a
-                            href={source.source_url}
+                            href={safeExternalUrl(source.source_url)}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="shrink-0 w-8 h-8 flex items-center justify-center rounded-full bg-white/5 text-muted hover:bg-white/10 hover:text-ink transition-all"
