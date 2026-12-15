@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { PrismHero } from "@/components/ui/prism-hero";
 import { motion } from "motion/react";
-import { PROJECT_STATS } from "@/lib/data";
+import { PROJECT_STATS, INDEXED_SOURCES } from "@/lib/data";
 
 export default function LandingPage() {
   return (
@@ -11,13 +11,13 @@ export default function LandingPage() {
       {/* Hero Section using PrismHero */}
       <PrismHero
         topInset
-        eyebrow="Generation → Retrieval → Grounding"
+        eyebrow="Hybrid Search → Reranker → Receipts"
         headline="Grounded"
-        description="A production retrieval-augmented generation system for enterprise documentation. Every answer grounded in real sources. No hallucinations."
-        meta={["Hybrid Search", "Cross-Encoder Reranking", "Zero Hallucinations"]}
+        description="Ask questions across Stripe, FastAPI, Cloudflare, Hugging Face, Next.js, and Anthropic docs. You get the actual answer with source links — or an honest 'I don't know' when it's not in the index."
+        meta={[`${PROJECT_STATS.chunksIndexed.toLocaleString()} Chunks`, `${PROJECT_STATS.sourcesCount} Dev Sources`, "Zero Made-Up Flags"]}
         action={
           <Link href="/ask" className="btn-primary">
-            Ask A Question
+            Ask the Docs
           </Link>
         }
         secondaryAction={
@@ -25,7 +25,7 @@ export default function LandingPage() {
             href="/evaluation"
             className="inline-flex items-center justify-center h-12 px-8 rounded-full border border-white/20 font-medium text-sm text-white/80 transition-all hover:bg-white/10 hover:border-white/50 backdrop-blur-md"
           >
-            View Results
+            See Benchmarks
           </Link>
         }
         background="#09090b"
@@ -49,18 +49,18 @@ export default function LandingPage() {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <h2 className="text-sm font-mono tracking-widest text-accent-blue uppercase mb-4">Measured</h2>
+            <h2 className="text-sm font-mono tracking-widest text-accent-blue uppercase mb-4">Benchmarks</h2>
             <p className="text-xl text-muted max-w-2xl mx-auto">
-              Not estimated. Every metric on a held-out benchmark, evaluated with RAGAS.
+              Not vibes. Actual numbers from a 25-question held-out RAGAS eval, plus live index stats.
             </p>
           </motion.div>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             {[
-              { label: "Chunks", value: PROJECT_STATS.chunksIndexed.toLocaleString(), caption: `${PROJECT_STATS.pagesIndexed} pages indexed` },
+              { label: "Chunks", value: PROJECT_STATS.chunksIndexed.toLocaleString(), caption: `${PROJECT_STATS.pagesIndexed} pages · ${PROJECT_STATS.sourcesCount} companies` },
               { label: "Faithfulness", value: PROJECT_STATS.faithfulness.toString(), caption: "RAGAS score" },
-              { label: "Context", value: PROJECT_STATS.contextPrecision.toString(), caption: "Precision" },
-              { label: "Cost", value: PROJECT_STATS.costToBuild, caption: "Free tier" },
+              { label: "Context", value: PROJECT_STATS.contextPrecision.toString(), caption: "Precision@5" },
+              { label: "Infra Bill", value: PROJECT_STATS.costToBuild, caption: "Free tier stack" },
             ].map((stat, i) => (
               <motion.div
                 key={stat.label}
@@ -87,6 +87,59 @@ export default function LandingPage() {
 
       <div className="w-full h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
 
+      {/* What's Inside / Indexed Sources */}
+      <section className="w-full py-28 px-8 relative">
+        <div className="max-w-6xl mx-auto">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mb-16"
+          >
+            <h2 className="text-sm font-mono tracking-widest text-accent-blue uppercase mb-4">What&apos;s In The Box</h2>
+            <p className="text-xl text-muted max-w-2xl mx-auto">
+              Six real engineering docs indexed under one roof. Click any source to pre-fill a question on <span className="font-mono text-white/80">/ask</span>.
+            </p>
+          </motion.div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {INDEXED_SOURCES.map((src, i) => (
+              <motion.div
+                key={src.name}
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.06 }}
+              >
+                <Link
+                  href={`/ask?q=${encodeURIComponent(src.sampleQuestion)}`}
+                  className="glass-card p-6 flex flex-col justify-between h-full group hover:-translate-y-1 transition-all duration-300 block"
+                >
+                  <div>
+                    <div className="flex items-center justify-between mb-3">
+                      <h3 className="text-lg font-display font-semibold text-white group-hover:text-blue-400 transition-colors">
+                        {src.name}
+                      </h3>
+                      <span className="font-mono text-[10px] uppercase tracking-wider text-blue-300/80 bg-blue-500/10 px-2.5 py-1 rounded-full">
+                        {src.tag}
+                      </span>
+                    </div>
+                    <p className="text-sm text-muted leading-relaxed mb-4">
+                      {src.covers}
+                    </p>
+                  </div>
+                  <div className="pt-3 border-t border-hairline font-mono text-xs text-white/60 group-hover:text-white transition-colors truncate">
+                    &rarr; &ldquo;{src.sampleQuestion}&rdquo;
+                  </div>
+                </Link>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <div className="w-full h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+
       {/* The Pipeline Section */}
       <section className="w-full py-32 px-8 relative">
         <div className="max-w-4xl mx-auto">
@@ -96,9 +149,9 @@ export default function LandingPage() {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <h2 className="text-sm font-mono tracking-widest text-accent-purple uppercase mb-4">The Pipeline</h2>
+            <h2 className="text-sm font-mono tracking-widest text-accent-purple uppercase mb-4">Under The Hood</h2>
             <p className="text-xl text-muted max-w-2xl mx-auto">
-              Four stages from question to grounded answer.
+              Four stages from your question to a cited answer — no magic, just clean retrieval math.
             </p>
           </motion.div>
 
@@ -106,23 +159,23 @@ export default function LandingPage() {
             {[
               {
                 number: "01",
-                title: "Ingestion",
-                description: "Enterprise documentation is scraped, chunked along heading hierarchies, and embedded.",
+                title: "Structure-Aware Ingestion",
+                description: "Docs get scraped, split along markdown headings (never mid-codeblock), and embedded with all-MiniLM-L6-v2.",
               },
               {
                 number: "02",
-                title: "Hybrid Retrieval",
-                description: "Your question searches both dense vector and sparse BM25 indexes simultaneously, fused using RRF.",
+                title: "Hybrid Retrieval (Dense + BM25)",
+                description: "Vectors catch semantic meaning; BM25 catches exact symbols like Stripe-Signature or Depends(). Reciprocal Rank Fusion merges both.",
               },
               {
                 number: "03",
-                title: "Reranking",
-                description: "BGE-reranker cross-encoder re-scores results. A confidence threshold filters low-signal candidates.",
+                title: "Cross-Encoder Reranking",
+                description: "An ONNX-quantized cross-encoder scores every candidate pair and drops anything below the confidence cutoff.",
               },
               {
                 number: "04",
-                title: "Generation",
-                description: "Generates strictly from the top-5 chunks. An explicit refusal triggers if confidence is below threshold.",
+                title: "Strict Grounded Generation",
+                description: "Groq generates an answer using ONLY the top-5 chunks with [1][2] citations. Low signal? It refuses instead of winging it.",
               },
             ].map((stage, i) => (
               <motion.div
@@ -167,12 +220,12 @@ export default function LandingPage() {
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {[
-              { title: "Hybrid Search", desc: "Dense vectors + BM25, fused with RRF" },
-              { title: "Reranking", desc: "BGE cross-encoder for answer relevance" },
-              { title: "Confidence Filtering", desc: "Threshold-based refusal on low signals" },
-              { title: "RAGAS Evaluation", desc: "Real benchmarks on held-out questions" },
-              { title: "Production Ready", desc: "Vercel + Groq deployment, free tiers" },
-              { title: "Open Source", desc: "Full codebase, single-click deployment" },
+              { title: "Hybrid Search", desc: "Semantic vectors + BM25 exact-match, fused with RRF (k=60)" },
+              { title: "INT8 ONNX Reranker", desc: "Cross-encoder reranking squeezed into Render's 512MB RAM cap" },
+              { title: "Honest Refusals", desc: "Confidence gate says 'I don't know' instead of inventing flags" },
+              { title: "RAGAS Benchmarked", desc: "25 held-out questions, 4 ablation stages, zero guesswork" },
+              { title: "$0 Cloud Stack", desc: "Vercel + Render Docker + Groq free tier — zero credit card" },
+              { title: "Open & Forkable", desc: "Drop your own URLs in config.py and re-index in one command" },
             ].map((feature, i) => (
               <motion.div
                 key={feature.title}
@@ -198,10 +251,10 @@ export default function LandingPage() {
       <section className="w-full py-32 px-8 relative">
         <div className="max-w-3xl mx-auto text-center space-y-8 glass-card p-12 sm:p-16">
           <h2 className="text-4xl sm:text-5xl font-display font-bold text-white leading-tight text-gradient">
-            Ready to ask?
+            Don&apos;t take my word for it.
           </h2>
           <p className="text-lg text-muted">
-            Ask any question about your enterprise knowledge base. Your answer will be grounded in official documentation with inline citations.
+            Throw a real dev question at it — or try an out-of-domain one like &ldquo;best pizza in NYC&rdquo; and watch the confidence gate shut it down.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
             <Link href="/ask" className="btn-primary">

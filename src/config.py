@@ -78,9 +78,37 @@ API_HOST: str = os.getenv("API_HOST", "0.0.0.0")
 API_PORT: int = int(os.getenv("API_PORT", "8000"))
 ENABLE_ADMIN: bool = os.getenv("ENABLE_ADMIN", "false").lower() == "true"
 
-# ── Target corpus: Anthropic Claude API Documentation ─────────────────
-# Canonical domain: platform.claude.com/docs (docs.claude.com redirects here via 301)
+# ── Target corpus: Multi-Vendor Developer Documentation ─────────────────
+# Indexed sources: Anthropic Claude, Stripe, FastAPI, Cloudflare, Hugging Face, Next.js
+MULTI_SOURCE_DOC_URLS: list[str] = [
+    # Stripe — Payments, Webhooks & Auth
+    "https://docs.stripe.com/webhooks",
+    "https://docs.stripe.com/error-handling",
+    "https://docs.stripe.com/api/authentication",
+    "https://docs.stripe.com/rate-limits",
+
+    # FastAPI — Async Python Web APIs
+    "https://fastapi.tiangolo.com/tutorial/first-steps/",
+    "https://fastapi.tiangolo.com/tutorial/dependencies/",
+    "https://fastapi.tiangolo.com/tutorial/security/",
+    "https://fastapi.tiangolo.com/async/",
+
+    # Cloudflare — Edge & Workers
+    "https://developers.cloudflare.com/workers/get-started/guide/",
+    "https://developers.cloudflare.com/workers/runtime-apis/fetch/",
+    "https://developers.cloudflare.com/kv/get-started/",
+
+    # Hugging Face — Transformers & Model Hub
+    "https://huggingface.co/docs/transformers/quicktour",
+    "https://huggingface.co/docs/hub/models-the-hub",
+
+    # Next.js (Vercel) — App Router
+    "https://nextjs.org/docs/app/getting-started/installation",
+    "https://nextjs.org/docs/app/getting-started/layouts-and-pages",
+]
+
 TARGET_DOC_URLS: list[str] = [
+    # Anthropic Claude API Documentation (canonical domain: platform.claude.com/docs)
     # Getting Started & Core Messages API
     "https://platform.claude.com/docs/en/intro",
     "https://platform.claude.com/docs/en/get-api-key",
@@ -175,6 +203,7 @@ TARGET_DOC_URLS: list[str] = [
     "https://platform.claude.com/docs/en/api/files/retrieve_metadata",
     "https://platform.claude.com/docs/en/api/files/download",
     "https://platform.claude.com/docs/en/api/files/delete",
+    *MULTI_SOURCE_DOC_URLS,
 ]
 
 # ── Ensure data dirs exist ─────────────────────────────────────────────

@@ -8,8 +8,9 @@
  */
 
 export const PROJECT_STATS = {
-  chunksIndexed: 2621,
-  pagesIndexed: 77,
+  chunksIndexed: 2768,
+  pagesIndexed: 92,
+  sourcesCount: 6,
   evalQuestions: 25,
   recallAtFive: 0.90,
   faithfulness: 0.706,
@@ -22,6 +23,52 @@ export const PROJECT_STATS = {
   testsPass: 20,
   costToBuild: "$0",
 } as const;
+
+export interface IndexedSource {
+  name: string;
+  tag: string;
+  covers: string;
+  sampleQuestion: string;
+}
+
+export const INDEXED_SOURCES: IndexedSource[] = [
+  {
+    name: "Stripe",
+    tag: "Payments",
+    covers: "Webhooks, signature verification, error handling, auth & rate limits",
+    sampleQuestion: "How do I verify Stripe webhook signatures?",
+  },
+  {
+    name: "FastAPI",
+    tag: "Python APIs",
+    covers: "Async/await, dependency injection, security & OAuth2",
+    sampleQuestion: "How does dependency injection work in FastAPI?",
+  },
+  {
+    name: "Cloudflare",
+    tag: "Edge",
+    covers: "Workers quickstart, runtime Fetch API & KV storage",
+    sampleQuestion: "How do I use the Fetch API in Cloudflare Workers?",
+  },
+  {
+    name: "Hugging Face",
+    tag: "ML / Models",
+    covers: "Transformers quicktour, pipelines & Model Hub",
+    sampleQuestion: "How do I run inference with Hugging Face pipelines?",
+  },
+  {
+    name: "Next.js",
+    tag: "Frontend",
+    covers: "App Router setup, layouts, pages & routing",
+    sampleQuestion: "How do layouts and pages work in Next.js App Router?",
+  },
+  {
+    name: "Anthropic",
+    tag: "LLMs",
+    covers: "Messages API, tool use, extended thinking & prompt caching",
+    sampleQuestion: "How does prompt caching work in the Claude API?",
+  },
+];
 
 export interface AblationRow {
   stage: string;

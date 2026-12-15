@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useSearchParams } from "next/navigation";
 import { Loader2, ExternalLink, Search, ArrowRight } from "lucide-react";
 import { motion } from "motion/react";
 
@@ -19,18 +20,20 @@ interface QueryResponse {
   context_found: boolean;
 }
 
-export default function AskPage() {
-  const [query, setQuery] = React.useState("");
+function AskContent() {
+  const searchParams = useSearchParams();
+  const initialQuery = searchParams.get("q")?.trim() ?? "";
+  const [query, setQuery] = React.useState(initialQuery);
   const [response, setResponse] = React.useState<QueryResponse | null>(null);
   const [loading, setLoading] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [stage, setStage] = React.useState<"idle" | "retrieving" | "generating">("idle");
 
   const exampleQuestions = [
-    "What is extended thinking in Claude?",
-    "How do I use tool use with the Claude API?",
-    "What are the rate limits for Claude models?",
-    "How does prompt caching work and when should I use it?",
+    "How do I verify Stripe webhook signatures and handle retries?",
+    "How does dependency injection work in FastAPI?",
+    "How do I use the Fetch API in Cloudflare Workers?",
+    "How does prompt caching work in the Claude API?",
   ];
 
   const handleAsk = async (question: string) => {
@@ -71,10 +74,11 @@ export default function AskPage() {
           className="max-w-3xl mx-auto text-center space-y-4"
         >
           <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight leading-tight">
-            Knowledge Assistant
+            Ask the Docs
           </h1>
           <p className="font-text text-lg text-muted leading-relaxed">
-            Every answer grounded in official enterprise documentation.
+            Searches 2,768 chunks across Stripe, FastAPI, Cloudflare, Hugging Face, Next.js &amp; Anthropic.
+            If it&apos;s not in the index, it won&apos;t make it up.
           </p>
         </motion.div>
       </section>
@@ -101,7 +105,7 @@ export default function AskPage() {
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && !loading) handleAsk(query);
                 }}
-                placeholder="Ask anything about the system..."
+                placeholder="Ask about Stripe webhooks, FastAPI Depends, Cloudflare Workers, Claude..."
                 className="w-full bg-transparent text-ink placeholder-muted py-3 px-2 focus:outline-none text-lg"
               />
               <button
@@ -260,5 +264,13 @@ export default function AskPage() {
         </div>
       </section>
     </div>
+  );
+}
+
+export default function AskPage() {
+  return (
+    <React.Suspense fallback={<div className="min-h-screen bg-canvas pt-32 pb-24" />}>
+      <AskContent />
+    </React.Suspense>
   );
 }

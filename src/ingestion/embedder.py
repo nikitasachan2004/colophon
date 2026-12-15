@@ -107,12 +107,17 @@ def get_collection() -> chromadb.Collection:
 def _chunk_to_id(chunk: Chunk) -> str:
     """
     Generate a deterministic chunk ID from source URL and chunk index.
-    Format: claude-<path-slug>-chunk-<index>
+    Preserves `claude-<path>-chunk-<idx>` for Anthropic URLs and uses
+    `<domain>-<path>-chunk-<idx>` for all other documentation sources.
     """
     from urllib.parse import urlparse
 
-    path = urlparse(chunk.source_url).path.strip("/").replace("/", "-")
-    return f"claude-{path}-chunk-{chunk.chunk_index}"
+    parsed = urlparse(chunk.source_url)
+    path = parsed.path.strip("/").replace("/", "-") or "index"
+    if parsed.netloc in ("", "platform.claude.com", "docs.claude.com"):
+        return f"claude-{path}-chunk-{chunk.chunk_index}"
+    domain = parsed.netloc.lower().replace(".", "-")
+    return f"{domain}-{path}-chunk-{chunk.chunk_index}"
 
 
 def embed_chunks(chunks: list[Chunk], batch_size: int = 64) -> list[list[float]]:

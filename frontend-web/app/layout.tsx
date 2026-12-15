@@ -14,9 +14,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Colophon",
+  title: "Colophon — Docs Search That Shows Receipts",
   description:
-    "Grounded answers to enterprise questions — every claim cited to real documentation.",
+    "Ask questions across Stripe, FastAPI, Cloudflare, Hugging Face, Next.js & Anthropic docs. Every claim cited to real pages, or an honest 'I don't know.'",
 };
 
 export default function RootLayout({
@@ -55,8 +55,8 @@ export default function RootLayout({
         <footer className="w-full bg-canvas/80 border-t border-hairline py-12 px-8 mt-auto backdrop-blur-md">
           <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
             <p className="font-text text-sm text-muted leading-relaxed max-w-md text-center md:text-left">
-              Colophon is an independent portfolio project grounded in Anthropic Claude documentation. 
-              Every answer is cited to real sources.
+              Built by a dev who got tired of hallucinated API flags. Indexes Stripe, FastAPI,
+              Cloudflare, Hugging Face, Next.js &amp; Anthropic docs — with receipts.
             </p>
             <div className="flex items-center justify-between gap-4">
               <div className="font-medium text-xs text-muted-soft">

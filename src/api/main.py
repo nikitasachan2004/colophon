@@ -113,8 +113,8 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="Colophon — Claude API Knowledge Assistant",
-    description="Retrieval-Augmented Generation system for Anthropic Claude API documentation. Grounds every answer in cited source chunks with zero hallucination.",
+    title="Colophon — Multi-Source Developer Docs Assistant",
+    description="Retrieval-Augmented Generation system across official developer docs (Stripe, FastAPI, Cloudflare, Hugging Face, Next.js, Anthropic). Grounds every answer in cited source chunks.",
     version="1.0.0",
     lifespan=lifespan,
 )

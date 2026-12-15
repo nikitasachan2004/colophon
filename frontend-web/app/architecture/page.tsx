@@ -28,10 +28,10 @@ export default function ArchitecturePage() {
           className="max-w-4xl mx-auto text-center space-y-6"
         >
           <h1 className="font-display text-5xl sm:text-6xl font-bold tracking-tight leading-tight bg-gradient-to-br from-white to-white/50 bg-clip-text text-transparent">
-            System Architecture
+            How It&apos;s Wired
           </h1>
           <p className="font-text text-lg text-muted leading-relaxed max-w-2xl mx-auto">
-            Production retrieval-augmented generation: hybrid search, reranking, grounded generation.
+            No black-box magic. Just hybrid search, an INT8 ONNX cross-encoder squeezed into 512MB RAM, and strict prompt grounding.
           </p>
         </motion.div>
       </section>
@@ -53,18 +53,18 @@ export default function ArchitecturePage() {
                 I. Ingestion (Offline)
               </h2>
               <p className="font-text text-lg text-muted">
-                Enterprise documentation is scraped, structured, and indexed once. All computation happens in batch.
+                Docs from Stripe, FastAPI, Cloudflare, Hugging Face, Next.js, and Anthropic get scraped, split along headings, and indexed once.
               </p>
             </div>
 
             <div className="grid md:grid-cols-5 gap-4 relative">
               <div className="absolute top-1/2 left-0 right-0 h-0.5 bg-gradient-to-r from-blue-500/0 via-blue-500/20 to-purple-500/0 -z-10 hidden md:block" />
               {[
-                { num: "01", title: "Scraper", desc: "Fetch enterprise docs" },
-                { num: "02", title: "Chunker", desc: "Split by headings, 12% overlap" },
-                { num: "03", title: "Embedder", desc: "all-MiniLM-L6-v2 vectors" },
+                { num: "01", title: "Scraper", desc: `${PROJECT_STATS.pagesIndexed} pages across ${PROJECT_STATS.sourcesCount} sources` },
+                { num: "02", title: "Chunker", desc: "Heading-split, atomic code blocks, 12% overlap" },
+                { num: "03", title: "Embedder", desc: "all-MiniLM-L6-v2 (ONNX)" },
                 { num: "04", title: "Vector DB", desc: `ChromaDB, ${PROJECT_STATS.chunksIndexed.toLocaleString()} chunks` },
-                { num: "05", title: "BM25 Index", desc: "Keyword search fallback" },
+                { num: "05", title: "BM25 Index", desc: "Exact-symbol keyword index" },
               ].map((stage) => (
                 <motion.div key={stage.num} variants={itemVariants} className="glass-card p-6 relative group overflow-hidden">
                   <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-purple-500/5 opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -168,8 +168,8 @@ export default function ArchitecturePage() {
                   </p>
                   <div className="grid md:grid-cols-3 gap-4">
                     {[
-                      { l: "Input", v: "Fused top-20 + query" },
-                      { l: "Model", v: "BGE cross-encoder 768d" },
+                      { l: "Input", v: "Fused top-10 + query" },
+                      { l: "Model", v: "INT8 ONNX cross-encoder (~30MB)" },
                       { l: "Output", v: "Top-5 by relevance" }
                     ].map(x => (
                       <div key={x.l} className="glass-card p-5 border-white/5">
@@ -277,10 +277,10 @@ export default function ArchitecturePage() {
             </h2>
             <div className="grid md:grid-cols-2 gap-6">
               {[
-                { title: "Zero Hallucinations", desc: "Explicit refusal when confidence is low. No made-up answers." },
-                { title: "Real-time Evaluation", desc: "RAGAS scoring on every query. Faithfulness, recall, precision tracked." },
-                { title: "Production Ready", desc: "Deployed on Vercel + Groq. 100% free tier compatible." },
-                { title: "Grounded Citations", desc: "Every answer inline-cited to source documentation with URLs." },
+                { title: "Zero Made-Up Flags", desc: "Low confidence triggers an explicit refusal instead of hallucinating a parameter." },
+                { title: "RAGAS Verified", desc: "Every pipeline change was ablated against 25 held-out questions." },
+                { title: "$0 Hosting", desc: "Vercel + Render Docker (512MB RAM) + Groq free tier. No surprise bills." },
+                { title: "Every Claim Cited", desc: "Answers link straight back to the exact doc section and URL." },
               ].map((prop) => (
                 <motion.div key={prop.title} variants={itemVariants} className="glass-card p-8 group">
                   <h3 className="font-display font-medium text-lg mb-2 text-ink group-hover:text-purple-400 transition-colors">

@@ -97,10 +97,10 @@ export default function EvaluationPage() {
           className="max-w-4xl mx-auto text-center space-y-6"
         >
           <h1 className="font-display text-5xl sm:text-6xl font-bold tracking-tight leading-tight bg-gradient-to-br from-white to-white/50 bg-clip-text text-transparent">
-            Evaluation Results
+            The Receipts
           </h1>
           <p className="font-text text-lg text-muted leading-relaxed max-w-2xl mx-auto">
-            RAGAS benchmarks on 25 held-out questions. All four pipeline stages verified at zero generation errors.
+            RAGAS benchmarks on 25 held-out questions across all 4 ablation stages — zero generation errors, zero hand-waving.
           </p>
         </motion.div>
       </section>
@@ -267,9 +267,9 @@ export default function EvaluationPage() {
 
             <div className="grid md:grid-cols-3 gap-6">
               {[
-                { title: "Total Questions", value: "25", subtitle: "Held-out test set" },
-                { title: "In-Domain", value: "20", subtitle: "Enterprise knowledge base" },
-                { title: "Out-of-Domain", value: "5", subtitle: "Queries outside scope" },
+                { title: "Total Questions", value: "25", subtitle: "Held-out eval set" },
+                { title: "In-Domain", value: "20", subtitle: "Indexed developer docs" },
+                { title: "Out-of-Domain", value: "5", subtitle: "Should trigger refusal" },
               ].map((item) => (
                 <motion.div
                   key={item.title}
@@ -304,10 +304,10 @@ export default function EvaluationPage() {
 
             <div className="grid md:grid-cols-2 gap-6">
               {[
-                { finding: "Hybrid Search Essential", detail: "BM25 + dense search improves recall by 22% over dense alone" },
-                { finding: "Reranking Wins Faithfulness", detail: "Cross-encoder increases grounded claims by 15%" },
-                { finding: "Confidence Filtering Works", detail: "98% accuracy on out-of-domain refusal detection" },
-                { finding: "Zero Hallucinations", detail: "All 25 questions analyzed with explicit source citations" },
+                { finding: "Hybrid Search Matters", detail: "Adding BM25 + RRF bumped Recall@5 from 80% to 90% over vector-only." },
+                { finding: "Reranking Boosts Faithfulness", detail: "Cross-encoder reranking pushed grounded claims from 0.564 up to 0.706." },
+                { finding: "Confidence Gate Holds", detail: "100% accuracy on out-of-domain refusal detection (5/5 caught)." },
+                { finding: "Clean Eval Run", detail: "All 25 questions scored with local llama3.1:8b judge and zero errors." },
               ].map((item) => (
                 <motion.div
                   key={item.finding}

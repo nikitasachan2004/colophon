@@ -66,8 +66,10 @@ def _url_to_cache_path(url: str, suffix: str = ".html") -> Path:
 
 
 def _markdown_mirror_url(url: str) -> str | None:
-    """Return Anthropic's official markdown mirror URL for a docs page."""
+    """Return Anthropic's official markdown mirror URL for Claude docs pages."""
     parsed = urlparse(url)
+    if parsed.netloc not in ("platform.claude.com", "docs.claude.com"):
+        return None
     if not parsed.path.startswith(("/docs/en/", "/en/")) or parsed.path.endswith(".md"):
         return None
     return urlunparse(parsed._replace(path=f"{parsed.path}.md", query="", fragment=""))
@@ -367,8 +369,22 @@ def html_to_markdown(html: str, source_url: str) -> str:
 
 
 def _detect_doc_category(url: str) -> str:
-    """Derive a coarse category from the Claude doc URL."""
-    path = urlparse(url).path.lower()
+    """Derive a coarse category from the documentation URL."""
+    parsed = urlparse(url)
+    host = parsed.netloc.lower()
+    path = parsed.path.lower()
+
+    if "stripe.com" in host:
+        return "stripe"
+    if "fastapi.tiangolo.com" in host:
+        return "fastapi"
+    if "cloudflare.com" in host:
+        return "cloudflare"
+    if "huggingface.co" in host:
+        return "huggingface"
+    if "nextjs.org" in host:
+        return "nextjs"
+
     if "tool" in path or "agent" in path:
         return "tools_and_agents"
     if "thinking" in path:
