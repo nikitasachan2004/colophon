@@ -101,7 +101,7 @@ def fetch_page(url: str, use_cache: bool = True) -> str | None:
                     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
                     "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
                 ),
-                "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+                "Accept": "text/markdown,text/html;q=0.9,application/xhtml+xml;q=0.8,*/*;q=0.7",
             },
             timeout=30,
         )
@@ -109,6 +109,11 @@ def fetch_page(url: str, use_cache: bool = True) -> str | None:
     except requests.RequestException as exc:
         logger.error("Failed to fetch %s: %s", url, exc)
         return None
+
+    if "markdown" in resp.headers.get("Content-Type", "").lower() and len(resp.text.strip()) > 100:
+        markdown_cache_path.write_text(resp.text, encoding="utf-8")
+        logger.info("Fetched and cached markdown directly: %s", url)
+        return resp.text
 
     mirror_url = _markdown_mirror_url(resp.url)
     if mirror_url:

@@ -29,6 +29,7 @@ NO_CONTEXT_RESPONSE = (
 def build_user_prompt(
     question: str,
     chunks: list[dict[str, str]],
+    max_chunk_chars: int = 2400,
 ) -> str:
     """
     Build the user prompt with numbered context chunks.
@@ -36,6 +37,7 @@ def build_user_prompt(
     Args:
         question: The user's natural-language question.
         chunks: List of dicts with keys "text", "section_heading", "source_url".
+        max_chunk_chars: Safety cap per chunk so oversized docs never exceed LLM context limits.
 
     Returns:
         Formatted user prompt string.
@@ -45,6 +47,8 @@ def build_user_prompt(
         heading = chunk.get("section_heading", "Unknown section")
         url = chunk.get("source_url", "")
         text = chunk.get("text", "")
+        if len(text) > max_chunk_chars:
+            text = text[:max_chunk_chars].rstrip() + "..."
         context_parts.append(f"[{i}] (Source: {heading}, {url})\n{text}")
 
     context_block = "\n\n".join(context_parts)

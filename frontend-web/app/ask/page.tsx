@@ -77,7 +77,7 @@ function AskContent() {
             Ask the Docs
           </h1>
           <p className="font-text text-lg text-muted leading-relaxed">
-            Searches 2,768 chunks across Stripe, FastAPI, Cloudflare, Hugging Face, Next.js &amp; Anthropic.
+            Searches 2,821 chunks across Stripe, FastAPI, Cloudflare, Hugging Face, Next.js &amp; Anthropic.
             If it&apos;s not in the index, it won&apos;t make it up.
           </p>
         </motion.div>

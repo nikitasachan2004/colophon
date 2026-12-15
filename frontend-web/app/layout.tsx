@@ -59,8 +59,16 @@ export default function RootLayout({
               Cloudflare, Hugging Face, Next.js &amp; Anthropic docs — with receipts.
             </p>
             <div className="flex items-center justify-between gap-4">
+              <a
+                href="https://github.com/nikitasachan2004/colophon"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-mono text-xs text-muted hover:text-ink transition-colors"
+              >
+                GitHub &rarr;
+              </a>
               <div className="font-medium text-xs text-muted-soft">
-                © 2026 · All rights reserved
+                © 2026 · Built by Nikita Sachan
               </div>
               <div className="font-display font-bold text-sm text-ink/50 bg-white/5 rounded-full w-8 h-8 flex items-center justify-center">
                 C

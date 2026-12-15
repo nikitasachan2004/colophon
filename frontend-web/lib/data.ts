@@ -8,7 +8,7 @@
  */
 
 export const PROJECT_STATS = {
-  chunksIndexed: 2768,
+  chunksIndexed: 2821,
   pagesIndexed: 92,
   sourcesCount: 6,
   evalQuestions: 25,
